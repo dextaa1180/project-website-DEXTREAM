@@ -72,10 +72,17 @@ const otakudesuExtraParser = {
         const episodeList = elems.map((el) => {
             const { id, title, otakudesuUrl } = otakudesuExtraParser.parseTextCard(el);
             const match = title.match(/Episode\s+(\d+)/);
+            // ditulis "7 Oktober,2026" di sebelah link
+            const releaseDate = el
+                .closest("li")
+                ?.querySelector(".zeebr")
+                ?.text.replace(/[\s,]+/g, " ")
+                .trim();
             return {
                 title: match ? match[1] || "0" : title,
                 episodeId: id,
                 otakudesuUrl,
+                ...(releaseDate && { releaseDate }),
             };
         });
         return episodeList;

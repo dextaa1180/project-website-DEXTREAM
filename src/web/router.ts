@@ -5,6 +5,7 @@ import express, {
   type Response,
   type Router,
 } from "express";
+import type { ITextEpisodeCard } from "@interfaces/otakudesu.interface.js";
 import { html } from "./html.js";
 import { layout } from "./layout.js";
 import type { AnimeSource } from "./source.js";
@@ -85,6 +86,28 @@ function errorStatus(err: any): keyof typeof errorPages {
   if (err instanceof TypeError && err.message === "fetch failed") return 502;
 
   return 500;
+}
+
+// Daftar episode yang lengkap ada di halaman anime. Sifatnya pelengkap: kalau gagal atau
+// lama, halaman nonton memakai daftar dari halaman episode.
+async function animeEpisodes(
+  source: AnimeSource,
+  animeId: string
+): Promise<ITextEpisodeCard[]> {
+  if (!isSafeId(animeId)) return [];
+
+  let timer: NodeJS.Timeout | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(reject, 3000);
+  });
+
+  try {
+    return (await Promise.race([source.anime(animeId), timeout])).episodeList;
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function page(render: (req: Request) => Promise<string>): RequestHandler {
@@ -175,7 +198,11 @@ export function createWebRouter(source: AnimeSource): Router {
 
   router.get(
     "/nonton/:episodeId",
-    idPage("episodeId", async (id) => watchView(await source.episode(id)))
+    idPage("episodeId", async (id) => {
+      const episode = await source.episode(id);
+
+      return watchView(episode, await animeEpisodes(source, episode.animeId));
+    })
   );
 
   router.get(

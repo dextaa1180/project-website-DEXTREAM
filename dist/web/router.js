@@ -64,6 +64,25 @@ function errorStatus(err) {
         return 502;
     return 500;
 }
+// Daftar episode yang lengkap ada di halaman anime. Sifatnya pelengkap: kalau gagal atau
+// lama, halaman nonton memakai daftar dari halaman episode.
+async function animeEpisodes(source, animeId) {
+    if (!isSafeId(animeId))
+        return [];
+    let timer;
+    const timeout = new Promise((_, reject) => {
+        timer = setTimeout(reject, 3000);
+    });
+    try {
+        return (await Promise.race([source.anime(animeId), timeout])).episodeList;
+    }
+    catch {
+        return [];
+    }
+    finally {
+        clearTimeout(timer);
+    }
+}
 function page(render) {
     return (req, res, next) => {
         render(req)
@@ -106,7 +125,10 @@ export function createWebRouter(source) {
     router.get("/genre", page(async () => genresView(await mustExist(source.genres()))));
     router.get("/genre/:genreId", idPage("genreId", async (genreId, req) => genreView(genreId, await source.byGenre(genreId, pageNumber(req.query.page)))));
     router.get("/anime/:animeId", idPage("animeId", async (id) => detailView(await source.anime(id))));
-    router.get("/nonton/:episodeId", idPage("episodeId", async (id) => watchView(await source.episode(id))));
+    router.get("/nonton/:episodeId", idPage("episodeId", async (id) => {
+        const episode = await source.episode(id);
+        return watchView(episode, await animeEpisodes(source, episode.animeId));
+    }));
     router.get("/batch/:batchId", idPage("batchId", async (id) => batchView(await source.batch(id))));
     router.get("/cari", page(async (req) => {
         const q = searchQuery(req.query.q);

@@ -3,6 +3,8 @@ import { once } from "node:events";
 import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
+import { parse } from "node-html-parser";
+import otakudesuExtraParser from "../../src/parsers/extra/otakudesu.extra.parser.js";
 import { createApp } from "../../src/app.js";
 import { findBanners } from "../../src/web/banners.js";
 import { communitySection } from "../../src/web/community.js";
@@ -730,7 +732,8 @@ test("halaman ber-id: id diteruskan ke sumber", async () => {
     },
     async (get) => {
       for (const path of detailPaths) assert.equal((await get(path)).status, 200, path);
-      assert.deepEqual(seen, ["contoh-ongoing", "contoh-ep-1", "contoh-batch"]);
+      // halaman nonton juga membaca halaman anime, untuk tanggal upload tiap episode
+      assert.deepEqual(seen, ["contoh-ongoing", "contoh-ep-1", "contoh-ongoing", "contoh-batch"]);
     }
   );
 });
@@ -1251,4 +1254,90 @@ test("nonton: pilihan server dan navigasi episode punya bentuk sendiri", async (
     }
   );
   assert.equal((await get("/assets/vendor/icons/list-ul.svg")).status, 200);
+});
+
+test("parser: tanggal upload diambil dari baris episodenya", () => {
+  // bentuk daftar di halaman anime; daftar di halaman episode tidak punya tanggal
+  const list = parse(`<ul>
+    <li><span><a href="https://example.test/episode/x-episode-2/">X Episode 2 Subtitle Indonesia</a></span><span class='zeebr' style='float:right'>7 Oktober,2026</span></li>
+    <li><a href="https://example.test/episode/x-episode-1/">Episode 1</a></li>
+  </ul>`);
+  const [second, first] = otakudesuExtraParser.parseTextEpisodeList(list.querySelectorAll("li a"));
+
+  assert.equal(second?.releaseDate, "7 Oktober 2026");
+  assert.equal(second?.title, "2");
+  assert.ok(first && !("releaseDate" in first));
+});
+
+test("daftar episode menampilkan tanggal upload di halaman detail dan nonton", async () => {
+  const data = await sample();
+  const [one, two] = [1, 2].map((n) => ({
+    title: String(n),
+    episodeId: `contoh-ep-${n}`,
+    otakudesuUrl: "https://example.test/e",
+  }));
+  const animeIds: string[] = [];
+  const anime = async (id: string) => {
+    animeIds.push(id);
+
+    return { ...data.anime, episodeList: [{ ...two!, releaseDate: "14 <Okt> 2026" }, one!] };
+  };
+  const episode = async () => ({
+    ...data.episode,
+    animeId: "contoh-ongoing",
+    info: { ...data.episode.info, episodeList: [two!, one!] },
+  });
+  const dated = '>Episode 2 <span class="episode-date">14 &lt;Okt&gt; 2026</span></a>';
+
+  await withSource({ anime, episode }, async (get) => {
+    for (const path of ["/anime/contoh-ongoing", "/nonton/contoh-ep-1"]) {
+      const { body } = await get(path);
+      assert.ok(body.includes(dated), path);
+      assert.equal(body.match(/class="episode-date"/g)?.length, 1, "tanpa tanggal, tanpa label");
+    }
+
+    assert.deepEqual(animeIds, ["contoh-ongoing", "contoh-ongoing"]);
+  });
+
+  // tanggal hanya pelengkap: halaman anime yang gagal tidak menggagalkan halaman nonton
+  await withSource({ anime: async () => Promise.reject({ status: 403 }), episode }, async (get) => {
+    const { status, body } = await get("/nonton/contoh-ep-1");
+    assert.equal(status, 200);
+    assert.ok(body.includes(">Episode 2</a>"));
+    assert.ok(!body.includes("episode-date"));
+  });
+});
+
+test("nonton: daftar episode mengikuti halaman anime, yang lebih lengkap", async () => {
+  const data = await sample();
+  const item = (n: number) => ({
+    title: String(n),
+    episodeId: `contoh-ep-${n}`,
+    otakudesuUrl: "https://example.test/e",
+  });
+  // halaman episode lama di sumber tidak memuat rilisan terbaru
+  const episode = async () => ({
+    ...data.episode,
+    animeId: "contoh-ongoing",
+    prevEpisode: null,
+    nextEpisode: null,
+    info: { ...data.episode.info, episodeList: [item(1)] },
+  });
+  const list = async (anime: AnimeSource["anime"]) => {
+    let body = "";
+
+    await withSource({ anime, episode }, async (get) => {
+      body = (await get("/nonton/contoh-ep-1")).body;
+    });
+
+    return [...body.matchAll(/href="\/nonton\/(contoh-ep-\d+)"/g)].map((match) => match[1]);
+  };
+
+  assert.deepEqual(
+    await list(async () => ({ ...data.anime, episodeList: [item(2), item(1)] })),
+    ["contoh-ep-2", "contoh-ep-1"]
+  );
+  // halaman anime kosong atau gagal: pakai daftar dari halaman episode
+  assert.deepEqual(await list(async () => ({ ...data.anime, episodeList: [] })), ["contoh-ep-1"]);
+  assert.deepEqual(await list(async () => Promise.reject({ status: 403 })), ["contoh-ep-1"]);
 });

@@ -64,7 +64,13 @@ function episodeLink(
     : "";
 }
 
-export function watchView(episode: T.IEpisodeDetails): string {
+// `animeEpisodes`: daftar dari halaman anime. Lebih lengkap daripada daftar di halaman
+// episode, dan memuat tanggal upload. Isinya hanya episode yang sudah dirilis sumber.
+export function watchView(
+  episode: T.IEpisodeDetails,
+  animeEpisodes: T.ITextEpisodeCard[] = []
+): string {
+  const episodeList = animeEpisodes.length ? animeEpisodes : episode.info.episodeList;
   const title = episode.title || "Nonton";
   const url = safeUrl(episode.defaultStreamingUrl);
   const hideAds = hasAlternative(episode.server.qualityList);
@@ -96,7 +102,7 @@ export function watchView(episode: T.IEpisodeDetails): string {
   </nav>
 </div>
 ${section("Download", downloadList(episode.download.qualityList))}
-${section("Daftar Episode", episodeLinks(episode.info.episodeList))}
+${section("Daftar Episode", episodeLinks(episodeList))}
 <script type="module" src="/assets/watch.js"></script>`,
   });
 }

@@ -32,7 +32,10 @@ export function episodeLinks(episodeList) {
         .map((episode) => {
         // Parser hanya menyisakan nomornya kalau judulnya memuat "Episode N".
         const title = /^\d+$/.test(episode.title) ? `Episode ${episode.title}` : episode.title;
-        return html `<li><a href="/nonton/${encodeURIComponent(episode.episodeId)}">${title}</a></li>`;
+        const date = episode.releaseDate
+            ? html ` <span class="episode-date">${episode.releaseDate}</span>`
+            : "";
+        return html `<li><a href="/nonton/${encodeURIComponent(episode.episodeId)}">${title}${date}</a></li>`;
     });
     return items.length
         ? html `<div class="episode-list"><ul class="link-list">${items}</ul></div>`

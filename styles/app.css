@@ -550,6 +550,14 @@
     max-height: 360px;
   }
 
+  .episode-list a {
+    @apply flex items-baseline justify-between gap-3;
+  }
+
+  .episode-date {
+    @apply shrink-0 text-xs text-mute;
+  }
+
   .player {
     @apply relative overflow-hidden rounded-3xl border border-line bg-surface;
     box-shadow: 0 24px 60px rgb(37 99 235 / 0.2);

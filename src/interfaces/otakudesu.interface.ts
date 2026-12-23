@@ -15,6 +15,8 @@ export interface ITextBatchCard extends IMainCard {
 
 export interface ITextEpisodeCard extends IMainCard {
   episodeId: string;
+  /** tanggal upload; hanya ada di daftar episode halaman anime */
+  releaseDate?: string | undefined;
 }
 
 export interface ITextGenreCard extends IMainCard {
