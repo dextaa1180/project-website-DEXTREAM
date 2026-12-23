@@ -1,0 +1,123 @@
+import express, {} from "express";
+import { html } from "./html.js";
+import { layout } from "./layout.js";
+import { batchView, detailView } from "./views/details.js";
+import { homeView } from "./views/home.js";
+import { animeListView, completedView, genresView, genreView, ongoingView, scheduleView, searchView, } from "./views/lists.js";
+import { watchView } from "./views/watch.js";
+export function pageNumber(v) {
+    return typeof v === "string" && /^[1-9]\d{0,5}$/.test(v) ? Number(v) : 1;
+}
+/** Apakah `id` boleh disisipkan sebagai satu segmen path di alamat sumber. */
+export function isSafeId(id) {
+    // Parser URL membuang tab/newline dan membaca "%2e" sebagai titik,
+    // jadi ".%09." dan "%2e%2e" sama saja dengan "..".
+    return id !== "" && !/[\/\\?#\x00-\x1f]/.test(id) && !/^(\.|%2e){1,2}$/i.test(id);
+}
+// ?q=a&q=b dibaca "a". Dipotong per karakter supaya emoji tidak terbelah.
+function searchQuery(v) {
+    const first = Array.isArray(v) ? v[0] : v;
+    if (typeof first !== "string")
+        return "";
+    return Array.from(first.trim()).slice(0, 50).join("").trim();
+}
+// Untuk halaman yang pasti ada di sumber. 404 di sini berarti sumbernya pindah (getHTML
+// menjadikan redirect 404) atau berubah, bukan pengunjung yang salah alamat.
+function mustExist(data) {
+    return data.catch((err) => {
+        if (err?.status === 404)
+            throw { status: 502 };
+        throw err;
+    });
+}
+const errorPages = {
+    404: {
+        title: "Tidak Ditemukan",
+        message: "Halaman yang kamu cari tidak ditemukan. Periksa kembali alamatnya.",
+    },
+    500: {
+        title: "Terjadi Kesalahan",
+        message: "Terjadi kesalahan tak terduga",
+    },
+    502: {
+        title: "Sumber Tidak Bisa Diakses",
+        message: "Sumber sedang tidak bisa diakses. Coba lagi nanti.",
+    },
+};
+function sendError(res, status) {
+    const { title, message } = errorPages[status];
+    const body = html `<div class="panel">
+  <h1>${title}</h1>
+  <p>${message}</p>
+  <p><a class="button" href="/">Kembali ke Home</a></p>
+</div>`;
+    res.set("Cache-Control", "no-store").status(status).send(layout({ title, body }));
+}
+// Scraper melempar { status } dari sumber; fetch yang gagal tersambung melempar TypeError.
+function errorStatus(err) {
+    // URIError: alamat dengan %-encoding rusak, dilempar Express.
+    if (err instanceof URIError || err?.status === 404)
+        return 404;
+    if (typeof err?.status === "number")
+        return 502;
+    if (err instanceof TypeError && err.message === "fetch failed")
+        return 502;
+    return 500;
+}
+function page(render) {
+    return (req, res, next) => {
+        render(req)
+            .then((body) => res.send(body))
+            .catch(next);
+    };
+}
+// Halaman ber-id: id yang tidak aman dibalas 404 tanpa menyentuh sumber.
+function idPage(param, render) {
+    return page(async (req) => {
+        const id = req.params[param] ?? "";
+        if (!isSafeId(id))
+            throw { status: 404 };
+        return render(id, req);
+    });
+}
+export function createWebRouter(source) {
+    const router = express.Router();
+    router.get("/", page(async () => homeView(await mustExist(source.home()))));
+    router.get("/daftar-anime", page(async () => animeListView(await mustExist(source.allAnimes()))));
+    router.get("/jadwal", page(async () => scheduleView(await mustExist(source.schedule()))));
+    // Halaman kedua dan seterusnya bisa memang tidak ada, jadi tetap 404.
+    router.get("/ongoing", page(async (req) => {
+        const number = pageNumber(req.query.page);
+        const data = source.ongoing(number);
+        return ongoingView(await (number === 1 ? mustExist(data) : data));
+    }));
+    router.get("/selesai", page(async (req) => {
+        const number = pageNumber(req.query.page);
+        const data = source.completed(number);
+        return completedView(await (number === 1 ? mustExist(data) : data));
+    }));
+    router.get("/genre", page(async () => genresView(await mustExist(source.genres()))));
+    router.get("/genre/:genreId", idPage("genreId", async (genreId, req) => genreView(genreId, await source.byGenre(genreId, pageNumber(req.query.page)))));
+    router.get("/anime/:animeId", idPage("animeId", async (id) => detailView(await source.anime(id))));
+    router.get("/nonton/:episodeId", idPage("episodeId", async (id) => watchView(await source.episode(id))));
+    router.get("/batch/:batchId", idPage("batchId", async (id) => batchView(await source.batch(id))));
+    router.get("/cari", page(async (req) => {
+        const q = searchQuery(req.query.q);
+        return searchView(q, q ? await mustExist(source.search(q)) : []);
+    }));
+    router.use((req, res, next) => {
+        res.vary("Accept");
+        if (req.accepts(["json", "html"]) !== "html")
+            return next();
+        sendError(res, 404);
+    });
+    router.use((err, req, res, next) => {
+        if (res.headersSent)
+            return next(err);
+        const status = errorStatus(err);
+        if (status === 500)
+            console.error(err);
+        sendError(res, status);
+    });
+    return router;
+}

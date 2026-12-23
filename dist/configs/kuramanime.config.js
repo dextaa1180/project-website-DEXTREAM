@@ -1,4 +1,4 @@
 const kuramanimeConfig = {
-    baseUrl: "https://kuramanime.ing",
+    baseUrl: "https://v9.kuramanime.blog",
 };
 export default kuramanimeConfig;
