@@ -351,3 +351,61 @@ test("ganti video dengan iframe baru supaya riwayat browser tidak bertambah", ()
   assert.deepEqual(steps, ["clone false", "src https://example.test/v", "replace"]);
   assert.equal(next.hidden, false);
 });
+
+// Pemutar Mega di iPhone membuka tab baru, tidak memutar di halaman.
+test("iPhone dikenali dari user agent; desktop, Android, dan iPad tidak", () => {
+  const ua = {
+    iphone: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) CriOS/140.0 Mobile/15E148",
+    ipod: "Mozilla/5.0 (iPod touch; CPU iPhone OS 15_0 like Mac OS X)",
+    ipad: "Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)",
+    android: "Mozilla/5.0 (Linux; Android 15) Chrome/140.0 Mobile",
+    windows: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0",
+  };
+
+  assert.deepEqual(
+    Object.entries(ua).filter(([, value]) => player.opensMegaInTab(value)).map(([name]) => name),
+    ["iphone", "ipod"],
+  );
+});
+
+test("urutan iPhone: filedon didahulukan, Mega paling akhir", () => {
+  const order = orderMirrors(
+    [
+      mirror("mega", "mega"),
+      mirror("abyss", "abyss"),
+      mirror("vidhide", "vidhide"),
+      mirror("filedon", "filedon"),
+      mirror("blogs", "blogs"),
+    ],
+    { megaLast: true },
+  ).map((m: Mirror) => m.id);
+
+  assert.deepEqual(order, ["blogs", "filedon", "vidhide", "abyss", "mega"]);
+});
+
+test("iPhone: Mega tetap dicoba sebagai cadangan walau yang diblokir banyak", async () => {
+  const asked: string[] = [];
+  const applied: string[] = [];
+  const switcher = createSwitcher({
+    megaLast: true,
+    load: async (id: string) => {
+      asked.push(id);
+
+      return id === "mega" ? "https://mega.nz/embed/x" : "https://desustream.net/x";
+    },
+    apply: (url: string) => applied.push(url),
+    fail: () => {},
+    exhausted: () => assert.fail("tidak boleh menyerah"),
+  });
+
+  await switcher.auto([
+    mirror("a", "odstream"),
+    mirror("b", "otakuwatch7"),
+    mirror("c", "odstreamhd"),
+    mirror("d", "otakuwatch7hd"),
+    mirror("mega", "mega"),
+  ]);
+
+  assert.deepEqual(asked, ["a", "b", "c", "mega"]);
+  assert.deepEqual(applied, ["https://mega.nz/embed/x"]);
+});

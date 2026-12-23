@@ -34,8 +34,21 @@ function isHttpUrl(url) {
   }
 }
 
+/**
+ * Pemutar Mega di iPhone tidak memutar di halaman, tetapi membuka tab baru ke mega.nz.
+ * iPad tidak ikut: perilakunya di sana belum diuji.
+ */
+export function opensMegaInTab(userAgent) {
+  return /iPhone|iPod/.test(userAgent);
+}
+
 // Judul tombol hanya menentukan urutan coba; boleh tidaknya dipakai ditentukan hostname-nya.
-function titleRank(title) {
+function titleRank(title, megaLast) {
+  if (megaLast) {
+    if (/mega/i.test(title)) return 4;
+    // sudah dicoba di iPhone: memutar di halaman
+    if (/filedon/i.test(title)) return 1;
+  }
   if (/blog/i.test(title)) return 0;
   if (/mega/i.test(title)) return 1;
   // host yang iklannya membuka popup
@@ -53,14 +66,27 @@ function resolutionDistance(label) {
 /**
  * @template {{ title: string, resolution: string }} Mirror
  * @param {Mirror[]} mirrors
+ * @param {{ megaLast?: boolean }} [options]
  * @returns {Mirror[]} salinan yang sudah diurutkan
  */
-export function orderMirrors(mirrors) {
+export function orderMirrors(mirrors, { megaLast = false } = {}) {
   return [...mirrors].sort(
     (a, b) =>
-      titleRank(a.title) - titleRank(b.title) ||
+      titleRank(a.title, megaLast) - titleRank(b.title, megaLast) ||
       resolutionDistance(a.resolution) - resolutionDistance(b.resolution)
   );
+}
+
+// Daftar coba otomatis. Kalau Mega ditaruh paling akhir, satu Mega tetap disisakan
+// sebagai cadangan supaya jatah percobaan tidak habis oleh server yang diblokir.
+function candidates(mirrors, megaLast) {
+  const ordered = orderMirrors(mirrors, { megaLast });
+  const first = ordered.slice(0, MAX_ATTEMPTS);
+  const mega = ordered.find((mirror) => /mega/i.test(mirror.title));
+
+  if (megaLast && mega && !first.includes(mega)) first[first.length - 1] = mega;
+
+  return first;
 }
 
 /** Ambil URL video milik server `id` dari API. */
@@ -100,8 +126,9 @@ export function replaceFrame(frame, url) {
  * @param {(url: string, mirror: object) => void} o.apply pasang URL video
  * @param {(reason: "blocked" | "error") => void} o.fail server yang diklik tidak bisa dipakai
  * @param {() => void} o.exhausted pencarian otomatis tidak menemukan server yang bisa dipakai
+ * @param {boolean} [o.megaLast] coba Mega paling akhir (iPhone)
  */
-export function createSwitcher({ load, apply, fail, exhausted }) {
+export function createSwitcher({ load, apply, fail, exhausted, megaLast = false }) {
   let latest = 0;
 
   async function resolve(mirror) {
@@ -130,7 +157,7 @@ export function createSwitcher({ load, apply, fail, exhausted }) {
     async auto(mirrors) {
       const request = ++latest;
 
-      for (const mirror of orderMirrors(mirrors).slice(0, MAX_ATTEMPTS)) {
+      for (const mirror of candidates(mirrors, megaLast)) {
         const { url } = await resolve(mirror);
 
         if (request !== latest) return;

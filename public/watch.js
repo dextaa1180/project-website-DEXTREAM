@@ -1,4 +1,6 @@
-import { createSwitcher, loadServerUrl, replaceFrame } from "./switcher.js";
+import { createSwitcher, loadServerUrl, opensMegaInTab, replaceFrame } from "./switcher.js";
+
+const megaOpensTab = opensMegaInTab(navigator.userAgent);
 
 const player = document.querySelector(".player");
 const status = document.querySelector(".server-status");
@@ -11,11 +13,15 @@ const mirrors = Array.from(document.querySelectorAll("button[data-server-id]"), 
 let frame = player.querySelector("iframe");
 
 const switcher = createSwitcher({
+  megaLast: megaOpensTab,
   load: (id) => loadServerUrl(id),
   apply(url, chosen) {
     frame = replaceFrame(frame, url);
     player.querySelector(".empty")?.remove();
-    status.textContent = "";
+    status.textContent =
+      megaOpensTab && /mega/i.test(chosen.title)
+        ? "Di iPhone, video Mega terbuka di tab baru. Coba server lain kalau ada, atau pakai link download."
+        : "";
 
     for (const { button } of mirrors) {
       button.setAttribute("aria-pressed", String(button === chosen.button));
