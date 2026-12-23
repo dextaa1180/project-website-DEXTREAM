@@ -1186,3 +1186,69 @@ test("banner AniList: gagal jadi kosong dan tidak diminta terus-menerus", async 
   assert.deepEqual(await findBanners(["gagal"]), [undefined]);
   assert.equal(calls, 1);
 });
+
+test("nonton: server beriklan yang tidak bisa dibatasi disembunyikan kalau ada pengganti", async () => {
+  const data = await sample();
+  const server = (title: string) => ({ title, serverId: `id-${title}` });
+  const page = async (titles: string[][], defaultStreamingUrl: string) => {
+    let body = "";
+
+    await withSource(
+      {
+        episode: async () => ({
+          ...data.episode,
+          defaultStreamingUrl,
+          server: {
+            qualityList: titles.map((list, i) => ({
+              title: `Mirror ${i}`,
+              serverList: list.map(server),
+            })),
+          },
+        }),
+      },
+      async (get) => {
+        body = (await get("/nonton/x")).body;
+      }
+    );
+
+    return body;
+  };
+  const vidhide = "https://odvidhide.com/embed/x";
+
+  // vidhide membuka tab iklan, dan menolak diputar kalau popup-nya diblokir
+  let body = await page([["vidhide"], ["vidhide ", "mega"], ["odstream", "filedon"]], vidhide);
+  assert.ok(!body.includes(">vidhide"));
+  assert.ok(!body.includes("Mirror 0"), "baris tanpa server ikut hilang");
+  assert.ok(body.includes(">mega</button>"));
+  assert.ok(body.includes(">filedon</button>"));
+  assert.ok(!body.includes(vidhide), "video bawaan vidhide tidak dipasang");
+
+  // satu-satunya yang bisa diputar: tetap ditampilkan
+  body = await page([["vidhide", "odstream"]], vidhide);
+  assert.ok(body.includes(">vidhide</button>"));
+  assert.ok(body.includes(`src="${vidhide}"`));
+});
+
+test("nonton: pilihan server dan navigasi episode punya bentuk sendiri", async () => {
+  const data = await sample();
+  // judul dari sumber diawali spasi
+  const qualityList = [{ title: " Mirror 480p", serverList: [{ title: "mega", serverId: "m" }] }];
+
+  await withSource(
+    { episode: async () => ({ ...data.episode, server: { qualityList } }) },
+    async (get) => {
+      const { body } = await get("/nonton/contoh-ep-1");
+
+      assert.ok(body.includes("Pilih server video"));
+      // public/watch.js membaca resolusi dari <span> di baris ini
+      assert.ok(body.includes('<span>480p</span>'));
+      assert.ok(body.includes('class="server-options" role="group" aria-label="480p"'));
+
+      assert.ok(body.includes('class="episode-prev" href="/nonton/contoh-ep-0"'));
+      assert.ok(body.includes('class="episode-detail" href="/anime/contoh-ongoing"'));
+      assert.ok(body.includes('class="episode-next" href="/nonton/contoh-ep-2"'));
+      assert.ok(!body.includes('class="pager"'));
+    }
+  );
+  assert.equal((await get("/assets/vendor/icons/list-ul.svg")).status, 200);
+});

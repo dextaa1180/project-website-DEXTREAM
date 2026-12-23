@@ -5,43 +5,71 @@ import { html, safeUrl, type Html } from "../html.js";
 import { layout } from "../layout.js";
 import { downloadList, episodeLinks } from "./details.js";
 
+// Vidhide membuka tab iklan, dan menolak diputar di iframe yang popup-nya diblokir.
+// Jadi hanya dipakai kalau tidak ada server lain yang bisa diputar di sini.
+const AD_SERVER = /vidhide/i;
+const AD_HOST = /(^|\.)odvidhide\.com$/;
+const PLAYABLE_SERVER = /mega|filedon|abyss|blog/i;
+
+function hasAlternative(qualityList: IQuality[]): boolean {
+  return qualityList.some(({ serverList }) =>
+    (serverList ?? []).some((server) => server.serverId && PLAYABLE_SERVER.test(server.title))
+  );
+}
+
+function isAdUrl(url: string): boolean {
+  return url !== "" && AD_HOST.test(new URL(url).hostname);
+}
+
 // Tombol-tombol ini dipasangi klik oleh public/watch.js.
-function serverButtons(qualityList: IQuality[]): Html {
+function serverButtons(qualityList: IQuality[], hideAds: boolean): Html {
   // Server tanpa judul atau id dibuang, begitu juga resolusi yang jadi kosong.
   const rows = qualityList.flatMap(({ title, serverList }) => {
     const buttons = (serverList ?? [])
       .filter((server) => server.title.trim() && server.serverId)
+      .filter((server) => !(hideAds && AD_SERVER.test(server.title)))
       .map(
         (server) =>
           html`<button type="button" data-server-id="${server.serverId}" aria-pressed="false">${server.title}</button>`
       );
 
+    // "Mirror 480p" cukup ditulis "480p"
+    const quality = title.trim().replace(/^mirror\s+/i, "");
+
     return buttons.length
       ? [
           html`<div class="server-row">
-  <span>${title}</span>
-  ${buttons}
+  <span>${quality}</span>
+  <div class="server-options" role="group" aria-label="${quality}">${buttons}</div>
 </div>`,
         ]
       : [];
   });
 
   return rows.length
-    ? html`<div class="servers">${rows}</div>`
+    ? html`<div class="servers">
+  <p class="servers-title">Pilih server video</p>
+  ${rows}
+</div>`
     : html`<p class="empty">Belum ada pilihan server.</p>`;
 }
 
-function episodeLink(episode: T.ITextEpisodeCard | null, label: string): Html | "" {
+function episodeLink(
+  episode: T.ITextEpisodeCard | null,
+  side: "prev" | "next",
+  label: string
+): Html | "" {
   return episode?.episodeId
-    ? html`<a href="/nonton/${encodeURIComponent(episode.episodeId)}">${label}</a>`
+    ? html`<a class="episode-${side}" href="/nonton/${encodeURIComponent(episode.episodeId)}"><span><small>Episode</small> <strong>${label}</strong></span></a>`
     : "";
 }
 
 export function watchView(episode: T.IEpisodeDetails): string {
   const title = episode.title || "Nonton";
   const url = safeUrl(episode.defaultStreamingUrl);
+  const hideAds = hasAlternative(episode.server.qualityList);
   // Host yang diblokir hanya menampilkan bingkai rusak, jadi public/watch.js mencari server lain.
-  const video = isBlockedUrl(url) ? "" : url;
+  const video = isBlockedUrl(url) || (hideAds && isAdUrl(url)) ? "" : url;
 
   return layout({
     title,
@@ -58,13 +86,13 @@ export function watchView(episode: T.IEpisodeDetails): string {
     <noscript><p class="empty">Video di halaman ini butuh JavaScript. Aktifkan JavaScript, atau pakai link download di bawah.</p></noscript>`}
   </div>
   <p class="server-status" role="status"></p>
-  ${serverButtons(episode.server.qualityList)}
-  <nav class="pager" aria-label="Episode">
-    ${episodeLink(episode.prevEpisode, "Episode Sebelumnya")}
+  ${serverButtons(episode.server.qualityList, hideAds)}
+  <nav class="episode-nav" aria-label="Episode">
+    ${episodeLink(episode.prevEpisode, "prev", "Sebelumnya")}
     ${episode.animeId
-      ? html`<a href="/anime/${encodeURIComponent(episode.animeId)}">Detail Anime</a>`
+      ? html`<a class="episode-detail" href="/anime/${encodeURIComponent(episode.animeId)}"><span class="icon icon-list-ul"></span>Detail Anime</a>`
       : ""}
-    ${episodeLink(episode.nextEpisode, "Episode Berikutnya")}
+    ${episodeLink(episode.nextEpisode, "next", "Berikutnya")}
   </nav>
 </div>
 ${section("Download", downloadList(episode.download.qualityList))}

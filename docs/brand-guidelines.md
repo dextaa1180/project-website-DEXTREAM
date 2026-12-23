@@ -154,7 +154,7 @@ Tema gelap kebiruan dengan gradasi biru logo, cahaya lembut di latar, dan sudut 
 | Nama | Hex | Variabel CSS | Dipakai untuk |
 |------|-----|--------------|---------------|
 | Aksen | #5CC8EC | `--color-accent` | Link, kata miring di judul seksi, ujung awal gradasi |
-| Aksen lembut | #B9ECFA | `--color-accent-soft` | Ujung akhir gradasi tombol, badge, dan server terpilih |
+| Aksen lembut | #B9ECFA | `--color-accent-soft` | Ujung akhir gradasi tombol dan badge; label resolusi dan teks server terpilih |
 | Biru dalam | #2563EB | `--color-deep` | Cahaya latar dan bayangan |
 
 ### Neutral Palette

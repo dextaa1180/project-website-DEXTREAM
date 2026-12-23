@@ -13,7 +13,7 @@ const libraries = {
   "gsap.js": "gsap/dist/gsap.min.js",
   "scrolltrigger.js": "gsap/dist/ScrollTrigger.min.js",
 };
-const icons = ["arrow-up", "discord", "github", "instagram", "search", "tiktok"];
+const icons = ["arrow-up", "discord", "github", "instagram", "list-ul", "search", "tiktok"];
 
 rmSync(vendor, { recursive: true, force: true });
 mkdirSync(`${vendor}/icons`, { recursive: true });

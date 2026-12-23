@@ -188,6 +188,10 @@
     --icon: url("/assets/vendor/icons/instagram.svg");
   }
 
+  .icon-list-ul {
+    --icon: url("/assets/vendor/icons/list-ul.svg");
+  }
+
   .icon-search {
     --icon: url("/assets/vendor/icons/search.svg");
   }
@@ -581,26 +585,111 @@
     @apply text-sm font-semibold text-accent-soft;
   }
 
-  .server-row {
-    @apply my-2 flex flex-wrap items-center gap-2;
+  /* pilihan server: satu panel berisi pilihan, bukan tombol aksi */
+
+  .servers {
+    @apply mt-4 rounded-2xl border border-line bg-surface/70 px-4;
   }
 
-  .server-row span {
-    @apply text-sm font-bold text-mute;
-    min-width: 90px;
+  .servers-title {
+    @apply mb-0 pt-1 text-xs font-bold tracking-widest text-mute uppercase;
+  }
+
+  .server-row {
+    @apply flex items-start gap-3 border-t border-line py-3;
+  }
+
+  .servers-title + .server-row {
+    @apply border-t-0;
+  }
+
+  .server-row > span {
+    @apply w-12 shrink-0 py-1.5 text-sm font-extrabold text-accent-soft;
+  }
+
+  .server-options {
+    @apply flex flex-1 flex-wrap gap-2;
   }
 
   .server-row button {
-    @apply cursor-pointer rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold transition-all;
+    @apply flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-night/60 px-3 py-1.5 text-sm font-semibold text-mute transition-colors;
+  }
+
+  /* titik seperti pilihan radio */
+  .server-row button::before {
+    content: "";
+    @apply size-2 rounded-full border border-current;
   }
 
   .server-row button:hover {
-    @apply -translate-y-0.5 border-accent;
+    @apply border-accent/60 text-ink;
   }
 
   .server-row button[aria-pressed="true"] {
-    @apply border-transparent font-bold text-night;
+    @apply border-accent bg-accent/15 text-accent-soft;
+  }
+
+  .server-row button[aria-pressed="true"]::before {
+    @apply border-accent bg-accent;
+    box-shadow: 0 0 8px var(--color-accent);
+  }
+
+  /* navigasi episode: berpindah halaman, jadi berupa kartu berpanah */
+
+  .episode-nav {
+    @apply my-6 grid grid-cols-2 items-stretch gap-3 sm:grid-cols-[minmax(0,14rem)_1fr_minmax(0,14rem)];
+  }
+
+  .episode-nav a {
+    @apply flex items-center gap-3 rounded-2xl px-4 py-3 transition-all;
+  }
+
+  .episode-nav small {
+    @apply block text-[11px] font-bold tracking-widest uppercase opacity-70;
+  }
+
+  .episode-nav strong {
+    @apply block text-sm font-extrabold;
+  }
+
+  .episode-prev {
+    @apply col-start-1 row-start-1 border border-line bg-surface text-ink;
+  }
+
+  .episode-prev::before {
+    content: "←";
+    @apply text-xl text-accent transition-transform;
+  }
+
+  .episode-prev:hover {
+    @apply border-accent/60;
+  }
+
+  .episode-next {
+    @apply col-start-2 row-start-1 justify-end text-right text-night sm:col-start-3;
     background: linear-gradient(135deg, var(--color-accent), var(--color-accent-soft));
+    box-shadow: 0 8px 28px rgb(92 200 236 / 0.25);
+  }
+
+  .episode-next::after {
+    content: "→";
+    @apply text-xl transition-transform;
+  }
+
+  .episode-prev:hover::before {
+    transform: translateX(-4px);
+  }
+
+  .episode-next:hover::after {
+    transform: translateX(4px);
+  }
+
+  .episode-detail {
+    @apply col-span-2 row-start-2 justify-center justify-self-center text-sm font-bold text-mute sm:col-span-1 sm:col-start-2 sm:row-start-1;
+  }
+
+  .episode-detail:hover {
+    @apply text-accent;
   }
 
   .download-list {
