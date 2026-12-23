@@ -15,13 +15,14 @@ export function layout(o) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${o.title} | DEXTREAM</title>
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Droid+Sans:400,700&display=swap">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
   <header class="header">
     <div class="wrap">
-      <a class="logo" href="/">DEX<span>TREAM</span></a>
+      <a class="logo" href="/"><img src="/assets/logo.png" alt="" width="52" height="52">DEX<span>TREAM</span></a>
       <form class="search" action="/cari" method="get" role="search">
         <input type="search" name="q" maxlength="50" value="${o.query}" placeholder="Cari anime..." aria-label="Cari anime">
         <button type="submit">Cari</button>

@@ -174,7 +174,7 @@ Laporan bug dan pull request diterima lewat GitHub. Saat melaporkan bug, sertaka
 | `src/scrapers` | Pengambilan data dari sumber     |
 | `src/parsers`  | Pengolahan HTML menjadi data     |
 | `src/web`      | Halaman website                  |
-| `public`       | CSS, JavaScript, dan favicon     |
+| `public`       | CSS, JavaScript, logo, favicon   |
 | `tests`        | Test website                     |
 
 Panduan gaya penulisan ada di [docs/brand-guidelines.md](docs/brand-guidelines.md).

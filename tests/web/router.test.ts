@@ -60,7 +60,9 @@ test("/ untuk browser membalas HTML home", async () => {
     'name="q"',
     'maxlength="50"',
     'href="/assets/style.css"',
-    'href="/assets/favicon.svg"',
+    'href="/assets/favicon.png"',
+    'src="/assets/logo.png"',
+    "fonts.googleapis.com/css?family=Droid+Sans:400,700",
     disclaimer,
   ])
     assert.ok(body.includes(s), s);
@@ -151,9 +153,11 @@ test("aset tersaji", async () => {
   assert.match(css.headers.get("content-type")!, /text\/css/);
   assert.ok((await css.text()).includes("#00ADFF"));
 
-  const icon = await get("/assets/favicon.svg");
-  assert.equal(icon.status, 200);
-  assert.match(icon.headers.get("content-type")!, /image\/svg\+xml/);
+  for (const path of ["/assets/favicon.png", "/assets/logo.png"]) {
+    const image = await get(path);
+    assert.equal(image.status, 200, path);
+    assert.match(image.headers.get("content-type")!, /image\/png/);
+  }
 });
 
 test("kartu: teks di-escape, poster non-http dibuang", () => {

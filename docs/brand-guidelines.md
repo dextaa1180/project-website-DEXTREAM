@@ -14,7 +14,7 @@ Acuan untuk tampilan website DEXTREAM dan semua teks yang dibaca pengguna: halam
 | Audiens | Penonton anime (website); developer (API) |
 | Bahasa | Indonesia, istilah teknis tetap bahasa Inggris |
 | Voice | Santai, Jelas, Jujur, Membantu |
-| Identitas visual | Tema gelap dengan aksen biru, wordmark teks DEXTREAM |
+| Identitas visual | Tema gelap dengan aksen biru, logo karakter dan wordmark DEXTREAM |
 
 ---
 
@@ -176,16 +176,16 @@ Teks di atas warna aksen selalu hitam. Teks putih di atas aksen kurang terbaca.
 ### Font Stack
 
 ```css
---font-heading: 'Noto Sans';
---font-body: 'Noto Sans';
+--font-heading: 'Droid Sans';
+--font-body: 'Droid Sans';
 ```
 
-Urutan lengkapnya `"Noto Sans", "Droid Sans", system-ui, sans-serif`. Website tidak meminta font dari server luar, jadi yang tampil adalah font pertama yang tersedia di perangkat pengunjung.
+Urutan lengkapnya `"Droid Sans", sans-serif`, sama dengan font situs acuan tema. Font dimuat dari Google Fonts, hanya weight 400 dan 700. Menu memakai huruf kapital, tebal, 13px.
 
 ### Wordmark
 
-- Teks `DEXTREAM` tebal (weight 800) dengan jarak huruf 1px: "DEX" putih, "TREAM" warna aksen.
-- Favicon: kotak hitam bersudut bulat dengan segitiga play warna aksen (`public/favicon.svg`).
+- Logo (`public/logo.png`, 52px) di kiri teks `DEXTREAM` tebal (weight 700) 22px dengan jarak huruf 0.5px: "DEX" putih, "TREAM" warna aksen.
+- Favicon: logo karakter yang sama (`public/favicon.png`).
 
 ### Aturan
 
@@ -200,3 +200,4 @@ Urutan lengkapnya `"Noto Sans", "Droid Sans", system-ui, sans-serif`. Website ti
 |---------|------|---------|
 | 1.0 | 2026-12-23 | Draft awal: positioning, messaging, voice and tone |
 | 1.1 | 2026-12-23 | Nama DEXTREAM, website streaming dan download, audiens penonton, warna, tipografi, wordmark, disclaimer website |
+| 1.2 | 2026-12-24 | Logo karakter dan favicon baru, font Droid Sans |
