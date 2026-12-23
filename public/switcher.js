@@ -14,14 +14,27 @@ const MAX_ATTEMPTS = 4;
 // Data sumber tidak menyebut resolusi video bawaan; biasanya 480p.
 const PREFERRED_RESOLUTION = 480;
 
-export function isBlockedUrl(url) {
+function hostMatches(url, hosts) {
   try {
     const host = new URL(url).hostname.replace(/\.$/, "");
 
-    return BLOCKED_HOSTS.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
+    return hosts.some((entry) => host === entry || host.endsWith(`.${entry}`));
   } catch {
     return false;
   }
+}
+
+export function isBlockedUrl(url) {
+  return hostMatches(url, BLOCKED_HOSTS);
+}
+
+// Host yang membuka popup iklan saat diputar, dan sudah dites tetap memutar tanpa izin popup.
+const POPUP_AD_HOSTS = ["filedon.co", "abyssplayer.com"];
+// Tanpa allow-popups dan allow-top-navigation: iframe tidak bisa membuka tab atau memindahkan halaman.
+const SANDBOX = "allow-scripts allow-same-origin allow-presentation";
+
+export function hasPopupAds(url) {
+  return hostMatches(url, POPUP_AD_HOSTS);
 }
 
 function isHttpUrl(url) {
@@ -109,6 +122,10 @@ export async function loadServerUrl(id, request = fetch) {
  */
 export function replaceFrame(frame, url) {
   const next = frame.cloneNode(false);
+
+  // sandbox hanya berlaku kalau dipasang sebelum iframe memuat
+  if (hasPopupAds(url)) next.setAttribute("sandbox", SANDBOX);
+  else next.removeAttribute("sandbox");
 
   next.src = url;
   next.hidden = false;

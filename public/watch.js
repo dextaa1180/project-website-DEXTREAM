@@ -1,4 +1,10 @@
-import { createSwitcher, loadServerUrl, opensMegaInTab, replaceFrame } from "./switcher.js";
+import {
+  createSwitcher,
+  hasPopupAds,
+  loadServerUrl,
+  opensMegaInTab,
+  replaceFrame,
+} from "./switcher.js";
 
 const megaOpensTab = opensMegaInTab(navigator.userAgent);
 
@@ -45,6 +51,10 @@ for (const mirror of mirrors) {
     switcher.choose(mirror);
   });
 }
+
+// Video bawaan dari host beriklan dipasang ulang supaya popup-nya ikut diblokir.
+const preset = frame.getAttribute("src");
+if (preset && hasPopupAds(preset)) frame = replaceFrame(frame, preset);
 
 // Tanpa video bawaan yang bisa dipasang, cari sendiri server yang bisa diputar.
 if (!frame.getAttribute("src")) {

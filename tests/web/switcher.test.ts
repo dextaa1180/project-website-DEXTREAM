@@ -327,6 +327,8 @@ test("ganti video dengan iframe baru supaya riwayat browser tidak bertambah", ()
   const steps: string[] = [];
   const next = {
     hidden: true,
+    setAttribute() {},
+    removeAttribute() {},
     set src(url: string) {
       steps.push(`src ${url}`);
     },
@@ -408,4 +410,32 @@ test("iPhone: Mega tetap dicoba sebagai cadangan walau yang diblokir banyak", as
 
   assert.deepEqual(asked, ["a", "b", "c", "mega"]);
   assert.deepEqual(applied, ["https://mega.nz/embed/x"]);
+});
+
+test("popup diblokir hanya untuk host yang beriklan, dipasang sebelum src", () => {
+  const sandboxOf = (url: string) => {
+    let sandbox: string | undefined = "sisa";
+    let atSrc: string | undefined;
+    const next = {
+      hidden: true,
+      setAttribute: (_: string, value: string) => (sandbox = value),
+      removeAttribute: () => (sandbox = undefined),
+      set src(_: string) {
+        atSrc = sandbox;
+      },
+    };
+
+    replaceFrame({ cloneNode: () => next, replaceWith: () => {} }, url);
+
+    return atSrc;
+  };
+  const sandbox = "allow-scripts allow-same-origin allow-presentation";
+
+  assert.equal(sandboxOf("https://filedon.co/embed/x"), sandbox);
+  assert.equal(sandboxOf("https://player.abyssplayer.com/?v=x"), sandbox);
+  // Mega harus tetap boleh membuka tab baru di iPhone
+  assert.equal(sandboxOf("https://mega.nz/embed/x"), undefined);
+  // host yang belum dites tidak dibatasi
+  assert.equal(sandboxOf("https://evilfiledon.co/x"), undefined);
+  assert.equal(sandboxOf("https://example.test/v"), undefined);
 });
