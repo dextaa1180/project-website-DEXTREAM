@@ -50,7 +50,7 @@ export function layout(o) {
   <footer class="footer">
     <div class="wrap">
       <a class="logo" href="/"><img src="/assets/logo.png" alt="" width="36" height="36" loading="lazy"><span>DEX<span>TREAM</span></span></a>
-      <p>Situs ini unofficial dan tidak berafiliasi dengan sumber yang digunakan. Hak atas konten tetap milik pemiliknya masing-masing. Domain dan struktur situs sumber bisa berubah sewaktu-waktu, sehingga sebagian halaman bisa berhenti berfungsi.</p>
+      <p>All rights reserved © Copyrights 2026. Dibuat sambil ngopi oleh Team Dextream &amp; NgetehSkuy</p>
     </div>
   </footer>
   <button type="button" class="to-top" aria-label="Kembali ke atas" x-data="{ show: false }" x-show="show" x-cloak x-transition @scroll.window.passive="show = scrollY > 600" @click="scrollTo({ top: 0, behavior: 'smooth' })">

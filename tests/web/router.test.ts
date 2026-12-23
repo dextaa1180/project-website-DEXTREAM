@@ -14,8 +14,7 @@ import { otakudesuSource, type AnimeSource } from "../../src/web/source.js";
 import { fakeSource } from "./fake-source.js";
 
 const browser = { headers: { Accept: "text/html,*/*;q=0.8" } };
-const disclaimer =
-  "Situs ini unofficial dan tidak berafiliasi dengan sumber yang digunakan. Hak atas konten tetap milik pemiliknya masing-masing. Domain dan struktur situs sumber bisa berubah sewaktu-waktu, sehingga sebagian halaman bisa berhenti berfungsi.";
+const footerText = "All rights reserved © Copyrights 2026. Dibuat sambil ngopi oleh Team Dextream &amp; NgetehSkuy";
 
 async function start(source: AnimeSource) {
   const server = createApp(source).listen(0);
@@ -69,7 +68,7 @@ test("/ untuk browser membalas HTML home", async () => {
     'src="/assets/logo.png"',
     "family=Plus+Jakarta+Sans",
     "family=Fraunces",
-    disclaimer,
+    footerText,
   ])
     assert.ok(body.includes(s), s);
 });
@@ -1340,4 +1339,12 @@ test("nonton: daftar episode mengikuti halaman anime, yang lebih lengkap", async
   // halaman anime kosong atau gagal: pakai daftar dari halaman episode
   assert.deepEqual(await list(async () => ({ ...data.anime, episodeList: [] })), ["contoh-ep-1"]);
   assert.deepEqual(await list(async () => Promise.reject({ status: 403 })), ["contoh-ep-1"]);
+});
+
+test("footer tidak memuat penjelasan unofficial", async () => {
+  for (const path of ["/", "/genre", "/nonton/contoh-ep-1", "/tidak-ada"]) {
+    const body = await (await get(path, browser)).text();
+    assert.ok(body.includes(footerText), path);
+    assert.ok(!/unofficial|berafiliasi/i.test(body), path);
+  }
 });

@@ -1,4 +1,4 @@
-# Brand Guidelines v1.4: DEXTREAM
+# Brand Guidelines v1.5: DEXTREAM
 
 > Last updated: 2026-12-24
 > Status: Draft
@@ -75,9 +75,9 @@ Jangan membuat klaim yang belum ada buktinya, misalnya soal kecepatan, uptime, a
 
 ### Disclaimer
 
-Untuk website, tampil di footer setiap halaman:
+Footer website tidak memuat disclaimer. Teksnya, di setiap halaman:
 
-> Situs ini unofficial dan tidak berafiliasi dengan sumber yang digunakan. Hak atas konten tetap milik pemiliknya masing-masing. Domain dan struktur situs sumber bisa berubah sewaktu-waktu, sehingga sebagian halaman bisa berhenti berfungsi.
+> All rights reserved © Copyrights 2026. Dibuat sambil ngopi oleh Team Dextream & NgetehSkuy
 
 Untuk API, sertakan di README dan halaman dokumentasi:
 
@@ -205,3 +205,4 @@ Judul seksi terdiri dari bagian tebal (Plus Jakarta Sans 800) dan lanjutan mirin
 | 1.2 | 2026-12-24 | Logo karakter dan favicon baru, font Droid Sans |
 | 1.3 | 2026-12-24 | Desain ulang: palet biru logo, Plus Jakarta Sans dan Fraunces, gerak, section Komunitas |
 | 1.4 | 2026-12-24 | Sumber data: banner slider dari AniList; nomor versi di judul disamakan |
+| 1.5 | 2026-12-24 | Footer website: disclaimer diganti teks hak cipta Team Dextream & NgetehSkuy |
