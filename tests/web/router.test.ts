@@ -4,6 +4,8 @@ import type { Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
 import { createApp } from "../../src/app.js";
+import { findBanners } from "../../src/web/banners.js";
+import { communitySection } from "../../src/web/community.js";
 import { animeCard, cardGrid, pager } from "../../src/web/components.js";
 import { html } from "../../src/web/html.js";
 import { otakudesuSource, type AnimeSource } from "../../src/web/source.js";
@@ -44,7 +46,7 @@ test("/ untuk browser membalas HTML home", async () => {
   for (const s of [
     "<title>Home | DEXTREAM</title>",
     'name="viewport"',
-    "On-Going Anime",
+    "Sedang Tayang",
     'href="/anime/contoh-ongoing"',
     'href="/anime/contoh-selesai"',
     "Episode 5",
@@ -59,10 +61,12 @@ test("/ untuk browser membalas HTML home", async () => {
     'action="/cari"',
     'name="q"',
     'maxlength="50"',
-    'href="/assets/style.css"',
+    'href="/assets/app.css"',
+    'src="/assets/app.js"',
     'href="/assets/favicon.png"',
     'src="/assets/logo.png"',
-    "fonts.googleapis.com/css?family=Droid+Sans:400,700",
+    "family=Plus+Jakarta+Sans",
+    "family=Fraunces",
     disclaimer,
   ])
     assert.ok(body.includes(s), s);
@@ -148,10 +152,32 @@ test("alamat tak dikenal: 404 HTML untuk browser", async () => {
 });
 
 test("aset tersaji", async () => {
-  const css = await get("/assets/style.css");
+  const css = await get("/assets/app.css");
   assert.equal(css.status, 200);
   assert.match(css.headers.get("content-type")!, /text\/css/);
-  assert.ok((await css.text()).includes("#00ADFF"));
+  const styles = (await css.text()).toLowerCase();
+  // warna logo dan komponen yang ditulis di styles/app.css ikut ter-compile
+  for (const s of ["#5cc8ec", ".card-grid", ".hero", ".splash", "prefers-reduced-motion"])
+    assert.ok(styles.includes(s), s);
+
+  const scripts = ["app.js", "watch.js", "switcher.js"].concat(
+    ["alpine.js", "swiper.js", "gsap.js", "scrolltrigger.js"].map((name) => `vendor/${name}`)
+  );
+  for (const name of scripts) {
+    const r = await get(`/assets/${name}`);
+    assert.equal(r.status, 200, name);
+    assert.match(r.headers.get("content-type")!, /javascript/);
+  }
+
+  assert.equal((await get("/assets/vendor/icons/instagram.svg")).status, 200);
+
+  // CSS Swiper tanpa layer akan selalu mengalahkan gaya slider kita, jadi ikut di-compile
+  // ke layer "vendor" dan tidak dimuat terpisah
+  // scroll halus dari CSS bentrok dengan ScrollTrigger: lompatan ke #komunitas bisa terhenti
+  assert.ok(!/scroll-behavior:\s*smooth/.test(styles));
+
+  assert.match(styles, /@layer vendor\{[^]*?\.swiper-slide/);
+  assert.ok(!(await (await get("/", browser)).text()).includes("swiper.css"));
 
   for (const path of ["/assets/favicon.png", "/assets/logo.png"]) {
     const image = await get(path);
@@ -924,10 +950,13 @@ test("halaman ber-id: teks di-escape, id di-encode", async () => {
 
         for (const href of hrefs) assert.ok(body.includes(`href="${href}"`), `${path}: ${href}`);
 
-        // satu-satunya <script> adalah milik kita, tanpa data dari sumber
-        assert.deepEqual(
-          body.match(/<script[\s\S]*?<\/script>/g) ?? [],
-          path === "/nonton/x" ? ['<script type="module" src="/assets/watch.js"></script>'] : [],
+        // semua <script> adalah file milik kita, tanpa isi inline dan tanpa data dari sumber
+        const scripts = body.match(/<script[\s\S]*?<\/script>/g) ?? [];
+        for (const script of scripts)
+          assert.match(script, /^<script(?: defer| type="module")? src="\/assets\/[\w/-]+\.js"><\/script>$/);
+        assert.equal(
+          scripts.includes('<script type="module" src="/assets/watch.js"></script>'),
+          path === "/nonton/x",
           path
         );
       }
@@ -1047,4 +1076,113 @@ test("anime per genre: jumlah episode yang bukan angka tidak jadi badge", async 
       }
     );
   }
+});
+
+test("beranda punya slider, baris berjalan, dan komunitas", async () => {
+  const body = await (await get("/", browser)).text();
+
+  const hero = body.slice(body.indexOf('class="swiper hero-swiper"'), body.indexOf("Sedang Tayang"));
+  assert.ok(hero.includes('href="/anime/contoh-ongoing"'), "slider berisi anime on-going");
+  assert.ok(hero.includes('src="https://example.test/poster.jpg"'));
+
+  // salinan untuk putaran tanpa jeda tidak dibaca pembaca layar dan tidak bisa difokus
+  const copy = body.slice(body.indexOf('class="marquee-copy" aria-hidden="true"'));
+  assert.ok(copy.includes('tabindex="-1"'));
+
+  assert.ok(body.includes('id="komunitas"'));
+  for (const name of ["Instagram", "TikTok", "Discord", "GitHub"]) assert.ok(body.includes(name), name);
+});
+
+test("komunitas: link kosong atau bukan http tidak jadi tautan", () => {
+  const out = communitySection([
+    { name: "Kosong", icon: "github", description: "a", url: "" },
+    { name: "Jahat", icon: "github", description: "b", url: "javascript:alert(1)" },
+    { name: "<Isi>", icon: "discord", description: "c", url: "https://example.test/dc" },
+  ]).value;
+
+  assert.equal(out.match(/<a /g)?.length, 1);
+  assert.ok(out.includes('href="https://example.test/dc" target="_blank" rel="noopener noreferrer"'));
+  assert.ok(out.includes("&lt;Isi&gt;"));
+  assert.equal(out.match(/Segera hadir/g)?.length, 2);
+  assert.ok(!out.includes("javascript:"));
+});
+
+test("animasi pembuka hanya dinyalakan lewat script, sekali per kunjungan", async () => {
+  const body = await (await get("/genre", browser)).text();
+
+  assert.ok(body.includes('class="splash"'));
+  assert.ok(body.includes('<script src="/assets/intro.js"></script>'));
+  assert.ok((await (await get("/assets/intro.js")).text()).includes("sessionStorage"));
+  // tanpa script, halaman tidak tertutup splash
+  assert.ok(!/<html[^>]*class="[^"]*intro/.test(body));
+});
+
+test("slider memakai banner, dan poster kalau banner tidak ada", async () => {
+  const banner = "https://s4.anilist.co/file/banner/1.jpg";
+  const poster = 'class="hero-backdrop" src="https://example.test/poster.jpg"';
+  const seen: string[][] = [];
+
+  await withSource(
+    {
+      banners: async (titles) => {
+        seen.push(titles);
+
+        return [banner];
+      },
+    },
+    async (get) => {
+      const { body } = await get("/");
+      assert.deepEqual(seen, [["Contoh Ongoing"]]);
+      assert.ok(body.includes(`class="hero-backdrop is-banner" src="${banner}"`));
+      assert.ok(!body.includes(poster));
+    }
+  );
+
+  // banner hanya hiasan: tidak ada atau gagal, beranda tetap tampil
+  for (const banners of [async () => [undefined], async () => Promise.reject(new Error("mati"))]) {
+    await withSource({ banners }, async (get) => {
+      const { status, body } = await get("/");
+      assert.equal(status, 200);
+      assert.ok(body.includes(poster));
+    });
+  }
+});
+
+test("banner AniList: sekali minta per daftar judul, hanya gambar AniList yang dipakai", async (t) => {
+  const banner = "https://s4.anilist.co/file/banner/2.jpg";
+  const media = (bannerImage: string | null) => ({ media: [{ bannerImage }] });
+  const requests: any[] = [];
+
+  t.mock.method(globalThis, "fetch", async (_url: string, init: RequestInit) => {
+    requests.push(JSON.parse(String(init.body)));
+
+    return Response.json({
+      data: { a0: media(banner), a1: media("https://jahat.test/x.jpg"), a2: media(null), a3: { media: [] } },
+    });
+  });
+
+  const titles = ["A \"kutip\"", "B", "C", "D"];
+  const expected = [banner, undefined, undefined, undefined];
+  assert.deepEqual(await findBanners(titles), expected);
+  assert.deepEqual(await findBanners(titles), expected);
+  assert.equal(requests.length, 1);
+  // judul dikirim sebagai variabel, tidak disisipkan ke teks query
+  assert.equal(requests[0].variables.s0, 'A "kutip"');
+  assert.ok(!requests[0].query.includes("kutip"));
+  assert.deepEqual(await findBanners([]), []);
+  assert.equal(requests.length, 1);
+});
+
+test("banner AniList: gagal jadi kosong dan tidak diminta terus-menerus", async (t) => {
+  let calls = 0;
+
+  t.mock.method(globalThis, "fetch", async () => {
+    calls++;
+
+    return new Response("", { status: 429 });
+  });
+
+  assert.deepEqual(await findBanners(["gagal"]), [undefined]);
+  assert.deepEqual(await findBanners(["gagal"]), [undefined]);
+  assert.equal(calls, 1);
 });

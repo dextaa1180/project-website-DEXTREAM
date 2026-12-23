@@ -2,6 +2,7 @@ import { LRUCache } from "lru-cache";
 import otakudesuConfig from "../configs/otakudesu.config.js";
 import otakudesuParser from "../parsers/otakudesu.parser.js";
 import otakudesuScraper from "../scrapers/otakudesu.scraper.js";
+import { findBanners } from "./banners.js";
 const { baseUrl } = otakudesuConfig;
 const cache = new LRUCache({ max: 100, ttl: 1000 * 60 * 10 });
 // Path, ref, dan sanitize harus sama dengan src/controllers/otakudesu.controller.ts.
@@ -53,4 +54,5 @@ export const otakudesuSource = {
         return scrape(pathname, (document) => otakudesuParser.parseEpisodeDetails(document, new URL(pathname, baseUrl).toString()));
     },
     batch: (id) => scrape(`/batch/${id}/`, otakudesuParser.parseBatchDetails),
+    banners: findBanners,
 };

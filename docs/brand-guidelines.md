@@ -1,6 +1,6 @@
-# Brand Guidelines v1.1: DEXTREAM
+# Brand Guidelines v1.4: DEXTREAM
 
-> Last updated: 2026-12-23
+> Last updated: 2026-12-24
 > Status: Draft
 
 Acuan untuk tampilan website DEXTREAM dan semua teks yang dibaca pengguna: halaman website, README, dokumentasi, pesan response API, issue, dan catatan rilis.
@@ -22,7 +22,7 @@ Acuan untuk tampilan website DEXTREAM dan semua teks yang dibaca pengguna: halam
 
 ### Pernyataan Positioning
 
-Untuk penonton anime berbahasa Indonesia, DEXTREAM adalah website unofficial untuk streaming dan download anime subtitle Indonesia, dengan daftar, jadwal rilis, genre, dan pencarian dalam satu tempat. Data website diambil dari satu sumber, yaitu Otakudesu.
+Untuk penonton anime berbahasa Indonesia, DEXTREAM adalah website unofficial untuk streaming dan download anime subtitle Indonesia, dengan daftar, jadwal rilis, genre, dan pencarian dalam satu tempat. Data anime di website diambil dari satu sumber, yaitu Otakudesu. Banner di slider beranda diambil dari AniList; kalau tidak ada, poster dipakai sebagai gantinya.
 
 Untuk developer, proyek yang sama tetap menyediakan `wajik-anime-api`, REST API open source yang menyajikan data dari beberapa sumber sebagai JSON.
 
@@ -147,45 +147,47 @@ Kata "resmi", "official", dan "legal" boleh dipakai hanya dalam bentuk penyangka
 
 ## 4. Identitas Visual
 
-Tema gelap dengan aksen biru. Nilai warna di bawah sama dengan variabel CSS di `public/style.css`.
+Tema gelap kebiruan dengan gradasi biru logo, cahaya lembut di latar, dan sudut membulat. Nilai warna di bawah sama dengan variabel di `styles/app.css`.
 
 ### Primary Colors
 
 | Nama | Hex | Variabel CSS | Dipakai untuk |
 |------|-----|--------------|---------------|
-| Aksen | #00ADFF | `--accent` | Link, garis bawah menu dan judul seksi, menu aktif, server terpilih, badge |
-| Tombol | #1D41FD | `--button` | Tombol cari, tombol aksi, link halaman, badge episode |
-
-### Secondary Colors
-
-| Nama | Hex | Variabel CSS | Dipakai untuk |
-|------|-----|--------------|---------------|
-| Header | #2a2a2a | `--header` | Header dan footer |
-| Menu | #222222 | `--menu` | Bar menu |
-| Panel | #333333 | `--panel` | Kotak cari, chip genre, daftar download, pesan kosong |
+| Aksen | #5CC8EC | `--color-accent` | Link, kata miring di judul seksi, ujung awal gradasi |
+| Aksen lembut | #B9ECFA | `--color-accent-soft` | Ujung akhir gradasi tombol, badge, dan server terpilih |
+| Biru dalam | #2563EB | `--color-deep` | Cahaya latar dan bayangan |
 
 ### Neutral Palette
 
 | Nama | Hex | Variabel CSS | Dipakai untuk |
 |------|-----|--------------|---------------|
-| Latar | #000000 | `--bg` | Latar halaman, teks di atas warna aksen |
-| Teks | #FFFFFF | `--text` | Teks utama |
+| Latar | #070B14 | `--color-night` | Latar halaman, teks di atas warna aksen |
+| Permukaan | #0F1624 | `--color-surface` | Kartu, panel, navbar |
+| Permukaan naik | #172033 | `--color-raised` | Menu aktif, lingkaran ikon |
+| Teks | #EEF3FB | `--color-ink` | Teks utama |
+| Teks redup | #8F9BB3 | `--color-mute` | Menu tidak aktif, keterangan |
 
-Teks di atas warna aksen selalu hitam. Teks putih di atas aksen kurang terbaca.
+Teks di atas warna aksen selalu gelap (`--color-night`).
 
 ### Font Stack
 
 ```css
---font-heading: 'Droid Sans';
---font-body: 'Droid Sans';
+--font-heading: 'Plus Jakarta Sans';
+--font-body: 'Plus Jakarta Sans';
 ```
 
-Urutan lengkapnya `"Droid Sans", sans-serif`, sama dengan font situs acuan tema. Font dimuat dari Google Fonts, hanya weight 400 dan 700. Menu memakai huruf kapital, tebal, 13px.
+Judul seksi terdiri dari bagian tebal (Plus Jakarta Sans 800) dan lanjutan miring warna aksen (Fraunces italic), contoh: "Sedang Tayang, *episode baru.*". Keduanya dimuat dari Google Fonts.
 
 ### Wordmark
 
-- Logo (`public/logo.png`, 52px) di kiri teks `DEXTREAM` tebal (weight 700) 22px dengan jarak huruf 0.5px: "DEX" putih, "TREAM" warna aksen.
+- Logo (`public/logo.png`, 44px) di kiri teks `DEXTREAM` tebal (weight 800): "DEX" putih, "TREAM" warna aksen.
 - Favicon: logo karakter yang sama (`public/favicon.png`).
+
+### Gerak
+
+- Animasi pembuka sekitar 1,5 detik, sekali per kunjungan.
+- Kartu terangkat saat disentuh kursor, bagian halaman muncul saat di-scroll.
+- Semua gerak mati kalau perangkat meminta `prefers-reduced-motion`.
 
 ### Aturan
 
@@ -201,3 +203,5 @@ Urutan lengkapnya `"Droid Sans", sans-serif`, sama dengan font situs acuan tema.
 | 1.0 | 2026-12-23 | Draft awal: positioning, messaging, voice and tone |
 | 1.1 | 2026-12-23 | Nama DEXTREAM, website streaming dan download, audiens penonton, warna, tipografi, wordmark, disclaimer website |
 | 1.2 | 2026-12-24 | Logo karakter dan favicon baru, font Droid Sans |
+| 1.3 | 2026-12-24 | Desain ulang: palet biru logo, Plus Jakarta Sans dan Fraunces, gerak, section Komunitas |
+| 1.4 | 2026-12-24 | Sumber data: banner slider dari AniList; nomor versi di judul disamakan |

@@ -55,6 +55,10 @@ const pagination = () => ({
 
 export function fakeSource(overrides: Partial<AnimeSource> = {}): AnimeSource {
   return {
+    async banners() {
+      return [];
+    },
+
     async home() {
       return {
         ongoing: {

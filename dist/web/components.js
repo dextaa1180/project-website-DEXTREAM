@@ -2,7 +2,7 @@ import { html, safeUrl } from "./html.js";
 // `href` di komponen ini adalah path internal buatan kita, bukan URL dari sumber.
 export function animeCard(o) {
     const poster = safeUrl(o.poster);
-    return html `<a class="card" href="${o.href}">
+    return html `<a class="card" href="${o.href}"${o.tabindex === undefined ? "" : html ` tabindex="${o.tabindex}"`}>
   ${poster
         ? html `<img src="${poster}" alt="" loading="lazy">`
         : html `<span class="card-noposter">Tanpa poster</span>`}
@@ -24,8 +24,9 @@ export function ongoingCard(anime) {
         badge: anime.releaseDay,
     });
 }
-export function completedCard(anime) {
+export function completedCard(anime, tabindex) {
     return animeCard({
+        tabindex,
         href: `/anime/${encodeURIComponent(anime.animeId)}`,
         title: anime.title,
         poster: anime.poster,
@@ -36,13 +37,13 @@ export function completedCard(anime) {
 }
 export function cardGrid(cards) {
     return cards.length
-        ? html `<div class="grid">${cards}</div>`
+        ? html `<div class="card-grid">${cards}</div>`
         : html `<p class="empty">Belum ada anime di sini.</p>`;
 }
-export function section(title, body, moreHref) {
+export function section(title, body, moreHref, accent) {
     return html `<section class="section">
   <div class="section-head">
-    <h2>${title}</h2>
+    <h2>${title}${accent ? html `, <em>${accent}</em>` : ""}</h2>
     ${moreHref ? html `<a href="${moreHref}">Lihat semua</a>` : ""}
   </div>
   ${body}

@@ -4,6 +4,7 @@ import otakudesuConfig from "@configs/otakudesu.config.js";
 import type * as T from "@interfaces/otakudesu.interface.js";
 import otakudesuParser from "@parsers/otakudesu.parser.js";
 import otakudesuScraper from "@scrapers/otakudesu.scraper.js";
+import { findBanners } from "./banners.js";
 
 export interface IAnimePage<Card> {
   animeList: Card[];
@@ -23,6 +24,8 @@ export interface AnimeSource {
   anime(id: string): Promise<T.IAnimeDetails>;
   episode(id: string): Promise<T.IEpisodeDetails>;
   batch(id: string): Promise<T.IBatchDetails>;
+  /** banner melebar per judul; `undefined` kalau tidak ada */
+  banners(titles: string[]): Promise<(string | undefined)[]>;
 }
 
 const { baseUrl } = otakudesuConfig;
@@ -103,4 +106,5 @@ export const otakudesuSource: AnimeSource = {
     );
   },
   batch: (id) => scrape(`/batch/${id}/`, otakudesuParser.parseBatchDetails),
+  banners: findBanners,
 };

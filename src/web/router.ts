@@ -9,7 +9,7 @@ import { html } from "./html.js";
 import { layout } from "./layout.js";
 import type { AnimeSource } from "./source.js";
 import { batchView, detailView } from "./views/details.js";
-import { homeView } from "./views/home.js";
+import { featured, homeView } from "./views/home.js";
 import {
   animeListView,
   completedView,
@@ -114,7 +114,15 @@ export function createWebRouter(source: AnimeSource): Router {
 
   router.get(
     "/",
-    page(async () => homeView(await mustExist(source.home())))
+    page(async () => {
+      const home = await mustExist(source.home());
+      // banner hanya hiasan: gagal mengambilnya tidak boleh menggagalkan beranda
+      const banners = await source
+        .banners(featured(home).map((anime) => anime.title))
+        .catch(() => []);
+
+      return homeView(home, banners);
+    })
   );
 
   router.get(

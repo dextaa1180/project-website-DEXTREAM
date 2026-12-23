@@ -1,0 +1,768 @@
+/* "vendor" di bawah "components", supaya gaya kita menang atas bawaan Swiper */
+@layer theme, base, vendor, components, utilities;
+
+@import "tailwindcss" source(none);
+@import "../node_modules/swiper/swiper-bundle.min.css" layer(vendor);
+@source "../src/web";
+@source "../public/app.js";
+
+@theme {
+  --color-night: #070b14;
+  --color-surface: #0f1624;
+  --color-raised: #172033;
+  --color-line: rgb(148 197 255 / 0.12);
+  --color-ink: #eef3fb;
+  --color-mute: #8f9bb3;
+  /* biru logo DEXTREAM */
+  --color-accent: #5cc8ec;
+  --color-accent-soft: #b9ecfa;
+  --color-deep: #2563eb;
+
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+}
+
+@layer base {
+  /* scroll halus tidak diatur di sini: bentrok dengan ScrollTrigger, lihat public/app.js */
+  html {
+    /* jangkar tidak tertutup header yang menempel */
+    scroll-padding-top: 150px;
+  }
+
+  body {
+    @apply flex min-h-screen flex-col bg-night font-sans text-ink antialiased;
+    overflow-x: clip;
+  }
+
+  a {
+    @apply text-accent;
+  }
+
+  h1 {
+    @apply text-2xl font-extrabold tracking-tight;
+  }
+
+  h2 {
+    @apply text-xl font-extrabold tracking-tight md:text-3xl;
+  }
+
+  p {
+    @apply my-3;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  [x-cloak] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-6xl px-4;
+  }
+
+  main {
+    @apply flex-1;
+  }
+
+  /* cahaya lembut dan garis kotak di latar */
+  .backdrop {
+    @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden;
+    background-image: linear-gradient(rgb(148 197 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(148 197 255 / 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .backdrop::before,
+  .backdrop::after {
+    content: "";
+    @apply absolute rounded-full;
+    width: 70vmax;
+    height: 70vmax;
+  }
+
+  .backdrop::before {
+    top: -35vmax;
+    right: -20vmax;
+    background: radial-gradient(closest-side, rgb(92 200 236 / 0.2), transparent);
+    animation: glow 18s ease-in-out infinite alternate;
+  }
+
+  .backdrop::after {
+    bottom: -40vmax;
+    left: -25vmax;
+    background: radial-gradient(closest-side, rgb(37 99 235 / 0.22), transparent);
+    animation: glow 22s ease-in-out infinite alternate-reverse;
+  }
+
+  /* header */
+
+  .header {
+    @apply sticky top-0 z-40 border-b border-transparent backdrop-blur-xl transition-colors duration-300;
+    background: rgb(7 11 20 / 0.6);
+  }
+
+  .header.is-scrolled {
+    @apply border-line;
+    background: rgb(7 11 20 / 0.86);
+  }
+
+  .header .wrap {
+    @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-3 py-3;
+  }
+
+  .logo {
+    @apply flex items-center gap-2 text-lg font-extrabold tracking-wide text-ink;
+  }
+
+  .logo img {
+    @apply block transition-transform duration-300;
+  }
+
+  .logo:hover img {
+    transform: rotate(-8deg) scale(1.08);
+  }
+
+  .logo span span,
+  .splash-name span {
+    @apply text-accent;
+  }
+
+  .menu {
+    @apply order-last flex w-full gap-1 overflow-x-auto rounded-full border border-line bg-surface/70 p-1 xl:order-none xl:w-auto;
+    scrollbar-width: none;
+  }
+
+  .menu a {
+    @apply rounded-full px-4 py-2 text-sm font-semibold whitespace-nowrap text-mute transition-colors;
+  }
+
+  .menu a:hover {
+    @apply text-ink;
+  }
+
+  .menu a[aria-current="page"] {
+    @apply bg-raised text-ink;
+    box-shadow: inset 0 0 0 1px var(--color-line);
+  }
+
+  .search {
+    @apply flex min-w-0 flex-1 items-center rounded-full border border-line bg-surface/70 pl-4 transition-colors sm:max-w-64;
+  }
+
+  .search:focus-within {
+    @apply border-accent/60;
+  }
+
+  .search input {
+    @apply w-full min-w-0 bg-transparent py-2 text-sm text-ink outline-none;
+  }
+
+  .search button {
+    @apply m-1 grid size-8 shrink-0 cursor-pointer place-items-center rounded-full bg-raised text-accent;
+  }
+
+  /* ikon dari bootstrap-icons, warnanya mengikuti teks */
+  .icon {
+    @apply inline-block size-4 bg-current;
+    mask: var(--icon) center / contain no-repeat;
+  }
+
+  .icon-arrow-up {
+    --icon: url("/assets/vendor/icons/arrow-up.svg");
+  }
+
+  .icon-discord {
+    --icon: url("/assets/vendor/icons/discord.svg");
+  }
+
+  .icon-github {
+    --icon: url("/assets/vendor/icons/github.svg");
+  }
+
+  .icon-instagram {
+    --icon: url("/assets/vendor/icons/instagram.svg");
+  }
+
+  .icon-search {
+    --icon: url("/assets/vendor/icons/search.svg");
+  }
+
+  .icon-tiktok {
+    --icon: url("/assets/vendor/icons/tiktok.svg");
+  }
+
+  /* tombol */
+
+  .button {
+    @apply inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-2.5 text-sm font-bold transition-transform duration-200;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-soft));
+    color: var(--color-night);
+    box-shadow: 0 8px 28px rgb(92 200 236 / 0.3);
+  }
+
+  .button:hover {
+    transform: translateY(-2px);
+  }
+
+  /* slider */
+
+  .hero {
+    @apply relative my-6;
+  }
+
+  .hero-swiper {
+    @apply pb-9;
+  }
+
+  /* tanpa JavaScript slide tetap bisa digeser */
+  .hero-swiper:not(.swiper-initialized) .swiper-wrapper {
+    @apply gap-3 overflow-x-auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .hero-swiper:not(.swiper-initialized) .hero-slide {
+    @apply w-[92%] md:w-[80%];
+    scroll-snap-align: center;
+  }
+
+  .hero-slide {
+    @apply relative flex items-center justify-between gap-4 overflow-hidden rounded-3xl border border-line bg-surface p-5 md:p-10;
+    height: clamp(240px, 36vw, 360px);
+  }
+
+  /* tanpa banner: poster kecil yang diperbesar, jadi dikaburkan sedikit supaya tidak pecah */
+  .hero-backdrop {
+    @apply absolute inset-0 size-full object-cover opacity-55;
+    object-position: center 28%;
+    filter: blur(6px) saturate(1.3);
+    transform: scale(1.06);
+  }
+
+  .hero-backdrop.is-banner {
+    @apply opacity-70;
+    object-position: center;
+    filter: none;
+    transform: none;
+  }
+
+  .hero-slide::after {
+    content: "";
+    @apply absolute inset-0;
+    /* gelap di sisi teks, banner terlihat di sisi kanan */
+    background: linear-gradient(90deg, rgb(7 11 20 / 0.92) 25%, rgb(7 11 20 / 0.55) 60%, rgb(7 11 20 / 0.15));
+  }
+
+  .hero-text {
+    @apply relative z-10 flex min-w-0 flex-col items-start gap-3;
+  }
+
+  .hero-title {
+    @apply m-0 line-clamp-3 text-xl font-extrabold tracking-tight md:text-4xl;
+  }
+
+  .hero-poster {
+    @apply relative z-10 h-full w-auto shrink-0 rounded-2xl object-cover shadow-2xl;
+    aspect-ratio: 2 / 3;
+    max-width: 36%;
+    transform: rotate(3deg);
+    transition: transform 0.5s;
+  }
+
+  .swiper-slide-active:hover .hero-poster {
+    transform: rotate(0) scale(1.04);
+  }
+
+  .swiper-slide-active .hero-text > * {
+    animation: rise 0.6s both;
+  }
+
+  .swiper-slide-active .hero-text > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .swiper-slide-active .hero-text > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .hero-swiper .swiper-button-prev,
+  .hero-swiper .swiper-button-next {
+    @apply hidden size-11 rounded-full border border-line bg-night/70 p-3 text-ink backdrop-blur md:flex;
+    margin-top: -40px;
+  }
+
+  .hero-swiper:not(.swiper-initialized) :is(.swiper-button-prev, .swiper-button-next) {
+    @apply hidden;
+  }
+
+  .hero-swiper .swiper-pagination-bullet {
+    @apply bg-mute transition-all;
+  }
+
+  .hero-swiper .swiper-pagination-bullet-active {
+    @apply w-6 rounded-full bg-accent;
+  }
+
+  .chip {
+    @apply rounded-full border border-line bg-night/60 px-3 py-1 text-xs font-bold text-accent-soft;
+  }
+
+  /* seksi */
+
+  .section {
+    @apply my-10;
+  }
+
+  .section-head {
+    @apply mb-5 flex flex-wrap items-end justify-between gap-3;
+  }
+
+  .section-head :is(h1, h2) {
+    @apply m-0;
+    overflow-wrap: anywhere;
+  }
+
+  .section-head em {
+    @apply font-serif font-normal text-accent;
+  }
+
+  .section-head a {
+    @apply text-sm font-bold;
+  }
+
+  .section-head a::after {
+    content: "→";
+    @apply ml-1.5 inline-block transition-transform;
+  }
+
+  .section-head a:hover::after {
+    transform: translateX(4px);
+  }
+
+  /* kartu poster */
+
+  .card-grid {
+    @apply grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5;
+  }
+
+  .card {
+    @apply relative block overflow-hidden rounded-2xl border border-line bg-surface text-ink;
+    aspect-ratio: 2 / 3;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+  }
+
+  .card:hover {
+    @apply border-accent/60;
+    transform: translateY(-6px);
+    box-shadow: 0 18px 40px rgb(37 99 235 / 0.28);
+  }
+
+  .card.is-loading {
+    background: linear-gradient(100deg, var(--color-surface) 35%, var(--color-raised) 50%, var(--color-surface) 65%);
+    background-size: 300% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .card img,
+  .card-noposter {
+    @apply size-full;
+  }
+
+  .card img {
+    @apply block object-cover transition-transform duration-500;
+  }
+
+  .card:hover img {
+    transform: scale(1.07);
+  }
+
+  /* sorotan yang mengikuti kursor; posisinya diisi public/app.js */
+  .card::after,
+  .community-card::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300;
+    background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(185 236 250 / 0.18), transparent 70%);
+  }
+
+  .card:hover::after,
+  .community-card:hover::after {
+    @apply opacity-100;
+  }
+
+  .card-noposter {
+    @apply grid place-items-center text-sm text-mute;
+  }
+
+  .card-left {
+    @apply absolute top-2 left-2 flex flex-col items-start gap-1;
+    max-width: 60%;
+  }
+
+  .card-left span,
+  .card-badge {
+    @apply rounded-full bg-night/80 px-2.5 py-1 text-[11px] font-bold backdrop-blur;
+  }
+
+  .card-badge {
+    @apply absolute top-2 right-2 text-night;
+    max-width: 45%;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-soft));
+  }
+
+  .card-title {
+    @apply absolute inset-x-0 bottom-0 px-3 pt-10 pb-3 text-sm font-bold;
+    background: linear-gradient(transparent, rgb(7 11 20 / 0.95) 65%);
+  }
+
+  /* baris poster berjalan */
+
+  .marquee {
+    @apply overflow-hidden py-2;
+    mask: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee-track {
+    @apply flex w-max;
+    animation: marquee 60s linear infinite;
+  }
+
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track {
+    animation-play-state: paused;
+  }
+
+  .marquee-group,
+  .marquee-copy {
+    @apply flex gap-4 pr-4;
+  }
+
+  .marquee .card {
+    @apply w-36 shrink-0 md:w-44;
+  }
+
+  /* komunitas */
+
+  .community-grid {
+    @apply grid gap-4 sm:grid-cols-2 lg:grid-cols-4;
+  }
+
+  .community-card {
+    @apply relative flex flex-col items-start gap-2 overflow-hidden rounded-3xl border border-line bg-surface/80 p-6 text-ink;
+    transition: transform 0.3s, border-color 0.3s;
+  }
+
+  .community-card:hover {
+    @apply border-accent/60;
+    transform: translateY(-4px);
+  }
+
+  .community-icon {
+    @apply grid size-12 place-items-center rounded-2xl bg-raised text-accent;
+  }
+
+  .community-icon .icon {
+    @apply size-6;
+  }
+
+  .community-card strong {
+    @apply text-lg font-extrabold;
+  }
+
+  .community-card p {
+    @apply m-0 flex-1 text-sm text-mute;
+  }
+
+  .community-action {
+    @apply text-sm font-bold text-accent;
+  }
+
+  /* daftar teks dan genre */
+
+  .link-list {
+    columns: 280px;
+    column-gap: 24px;
+  }
+
+  .link-list li {
+    break-inside: avoid;
+    overflow-wrap: anywhere;
+  }
+
+  .link-list a {
+    @apply block rounded-xl px-3 py-1.5 text-ink transition-all;
+  }
+
+  .link-list a:hover {
+    @apply bg-raised pl-5 text-accent;
+  }
+
+  .genre-list {
+    @apply flex flex-wrap gap-2;
+  }
+
+  .genre-list a {
+    @apply block rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink transition-all;
+  }
+
+  .genre-list a:hover {
+    @apply -translate-y-0.5 border-accent text-accent;
+  }
+
+  /* detail, nonton, batch */
+
+  .detail {
+    @apply grid items-start gap-6 rounded-3xl border border-line bg-surface/70 p-5 sm:grid-cols-[220px_minmax(0,1fr)];
+    overflow-wrap: anywhere;
+  }
+
+  .poster {
+    @apply mx-auto w-52 overflow-hidden rounded-2xl bg-raised sm:w-full;
+    aspect-ratio: 2 / 3;
+  }
+
+  .poster img {
+    @apply block size-full object-cover;
+  }
+
+  .info {
+    @apply mb-4 grid gap-x-4 gap-y-1 text-sm;
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .info dt {
+    @apply font-bold text-accent;
+  }
+
+  .detail .genre-list {
+    @apply mb-5;
+  }
+
+  .episode-list {
+    @apply overflow-y-auto rounded-2xl border border-line bg-surface/70 p-2;
+    max-height: 360px;
+  }
+
+  .player {
+    @apply relative overflow-hidden rounded-3xl border border-line bg-surface;
+    box-shadow: 0 24px 60px rgb(37 99 235 / 0.2);
+  }
+
+  .player iframe {
+    @apply block w-full border-0;
+    aspect-ratio: 16 / 9;
+  }
+
+  .player iframe[hidden] {
+    display: none;
+  }
+
+  .player.is-loading {
+    min-height: 200px;
+  }
+
+  .player.is-loading::after {
+    content: "";
+    @apply pointer-events-none absolute top-1/2 left-1/2 -mt-6 -ml-6 size-12 animate-spin rounded-full border-4 border-ink/20 border-t-accent;
+  }
+
+  .player .empty {
+    @apply m-0 border-0;
+  }
+
+  .server-status:empty {
+    @apply m-0;
+  }
+
+  .server-status {
+    @apply text-sm font-semibold text-accent-soft;
+  }
+
+  .server-row {
+    @apply my-2 flex flex-wrap items-center gap-2;
+  }
+
+  .server-row span {
+    @apply text-sm font-bold text-mute;
+    min-width: 90px;
+  }
+
+  .server-row button {
+    @apply cursor-pointer rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold transition-all;
+  }
+
+  .server-row button:hover {
+    @apply -translate-y-0.5 border-accent;
+  }
+
+  .server-row button[aria-pressed="true"] {
+    @apply border-transparent font-bold text-night;
+    background: linear-gradient(135deg, var(--color-accent), var(--color-accent-soft));
+  }
+
+  .download-list {
+    overflow-wrap: anywhere;
+  }
+
+  .download-list li {
+    @apply mb-2 rounded-2xl border border-line bg-surface/70 px-4 py-3 transition-colors;
+  }
+
+  .download-list li:hover {
+    @apply border-accent/50;
+  }
+
+  .download-links {
+    @apply mt-2 flex flex-wrap gap-2 text-sm;
+  }
+
+  .download-links a {
+    @apply rounded-full bg-raised px-4 py-1.5 font-semibold;
+  }
+
+  /* lain-lain */
+
+  .empty,
+  .panel {
+    @apply rounded-2xl border border-line bg-surface/70 p-5;
+  }
+
+  .panel {
+    @apply my-10;
+  }
+
+  .pager {
+    @apply my-6 flex flex-wrap items-center justify-center gap-3 text-sm font-semibold;
+  }
+
+  .pager a {
+    @apply rounded-full border border-line bg-surface px-5 py-2 text-ink transition-all;
+  }
+
+  .pager a:hover {
+    @apply -translate-y-0.5 border-accent text-accent;
+  }
+
+  .to-top {
+    @apply fixed right-4 bottom-4 z-30 grid size-11 cursor-pointer place-items-center rounded-full border border-line bg-raised/90 text-accent backdrop-blur;
+  }
+
+  .footer {
+    @apply mt-16 border-t border-line py-8 text-sm text-mute;
+    background: rgb(7 11 20 / 0.7);
+  }
+
+  /* garis progres saat pindah halaman */
+
+  .progress {
+    @apply pointer-events-none fixed top-0 left-0 z-50 h-[3px] w-full origin-left opacity-0;
+    background: linear-gradient(90deg, var(--color-deep), var(--color-accent), var(--color-accent-soft));
+    transform: scaleX(0);
+  }
+
+  html.navigating .progress {
+    @apply opacity-100;
+    transform: scaleX(0.92);
+    transition: transform 8s cubic-bezier(0.1, 0.8, 0.2, 1);
+  }
+
+  /* animasi pembuka: hanya muncul kalau script di <head> menambah class "intro",
+     dan menghilang sendiri lewat CSS walau JavaScript lain gagal dimuat */
+
+  .splash {
+    display: none;
+  }
+
+  html.intro .splash {
+    @apply fixed inset-0 z-[60] grid place-content-center justify-items-center gap-4 bg-night;
+    animation: splash-out 0.45s ease 1.5s forwards;
+  }
+
+  .splash img {
+    animation: splash-pop 0.7s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+
+  .splash-name {
+    @apply text-2xl font-extrabold tracking-[0.3em];
+    animation: rise 0.6s 0.25s both;
+  }
+
+  .splash-bar {
+    @apply h-1.5 w-48 overflow-hidden rounded-full bg-raised;
+  }
+
+  .splash-bar i {
+    @apply block h-full origin-left;
+    background: linear-gradient(90deg, var(--color-deep), var(--color-accent));
+    animation: splash-fill 1.35s ease-in-out both;
+  }
+}
+
+@keyframes glow {
+  to {
+    transform: translate3d(-10vmax, 8vmax, 0) scale(1.15);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes splash-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes splash-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-12deg);
+  }
+}
+
+@keyframes splash-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .marquee {
+    overflow-x: auto;
+  }
+
+  .marquee-copy {
+    display: none;
+  }
+}

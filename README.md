@@ -82,6 +82,14 @@ npm run build
 npm start
 ```
 
+## Tampilan dan komunitas
+
+Gaya ditulis di `styles/app.css` (Tailwind CSS). `npm run build` mengubahnya menjadi `public/app.css` dan menyalin Alpine.js, Swiper, GSAP, serta ikon ke `public/vendor/`. Jangan mengedit hasil build langsung; setelah mengubah gaya saja, cukup `npm run build:assets`.
+
+Banner di slider beranda diambil dari API publik [AniList](https://anilist.co) berdasarkan judul. Kalau tidak ada banner, poster dipakai sebagai gantinya.
+
+Link media sosial di section Komunitas ada di `src/web/community.ts`. Isi `url`, lalu jalankan `npm run build`.
+
 ## Deploy
 
 Website butuh folder `public/` di samping `dist/`. `Dockerfile` dan `vercel.json` sudah menyertakannya.
@@ -174,7 +182,9 @@ Laporan bug dan pull request diterima lewat GitHub. Saat melaporkan bug, sertaka
 | `src/scrapers` | Pengambilan data dari sumber     |
 | `src/parsers`  | Pengolahan HTML menjadi data     |
 | `src/web`      | Halaman website                  |
-| `public`       | CSS, JavaScript, logo, favicon   |
+| `public`       | Aset browser, sebagian hasil build |
+| `styles`       | Sumber Tailwind CSS              |
+| `scripts`      | Build aset                       |
 | `tests`        | Test website                     |
 
 Panduan gaya penulisan ada di [docs/brand-guidelines.md](docs/brand-guidelines.md).

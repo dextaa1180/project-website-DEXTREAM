@@ -2,7 +2,7 @@ import express, {} from "express";
 import { html } from "./html.js";
 import { layout } from "./layout.js";
 import { batchView, detailView } from "./views/details.js";
-import { homeView } from "./views/home.js";
+import { featured, homeView } from "./views/home.js";
 import { animeListView, completedView, genresView, genreView, ongoingView, scheduleView, searchView, } from "./views/lists.js";
 import { watchView } from "./views/watch.js";
 export function pageNumber(v) {
@@ -82,7 +82,14 @@ function idPage(param, render) {
 }
 export function createWebRouter(source) {
     const router = express.Router();
-    router.get("/", page(async () => homeView(await mustExist(source.home()))));
+    router.get("/", page(async () => {
+        const home = await mustExist(source.home());
+        // banner hanya hiasan: gagal mengambilnya tidak boleh menggagalkan beranda
+        const banners = await source
+            .banners(featured(home).map((anime) => anime.title))
+            .catch(() => []);
+        return homeView(home, banners);
+    }));
     router.get("/daftar-anime", page(async () => animeListView(await mustExist(source.allAnimes()))));
     router.get("/jadwal", page(async () => scheduleView(await mustExist(source.schedule()))));
     // Halaman kedua dan seterusnya bisa memang tidak ada, jadi tetap 404.

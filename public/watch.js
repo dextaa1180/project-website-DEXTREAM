@@ -17,12 +17,22 @@ const mirrors = Array.from(document.querySelectorAll("button[data-server-id]"), 
   button,
 }));
 let frame = player.querySelector("iframe");
+let spinnerTimeout;
+
+// Spinner di atas pemutar. Berhenti sendiri kalau iframe tidak pernah mengabari selesai.
+function busy(on) {
+  clearTimeout(spinnerTimeout);
+  player.classList.toggle("is-loading", on);
+  if (on) spinnerTimeout = setTimeout(() => busy(false), 12000);
+}
 
 const switcher = createSwitcher({
   megaLast: megaOpensTab,
   load: (id) => loadServerUrl(id),
   apply(url, chosen) {
     frame = replaceFrame(frame, url);
+    busy(true);
+    frame.addEventListener("load", () => busy(false), { once: true });
     player.querySelector(".empty")?.remove();
     status.textContent =
       megaOpensTab && /mega/i.test(chosen.title)
@@ -34,12 +44,14 @@ const switcher = createSwitcher({
     }
   },
   fail(reason) {
+    busy(false);
     status.textContent =
       reason === "blocked"
         ? "Server ini tidak bisa diputar di sini. Coba server lain."
         : "Server ini gagal dimuat. Coba server lain.";
   },
   exhausted() {
+    busy(false);
     status.textContent =
       "Video tidak bisa diputar otomatis. Pakai link download di bawah, atau coba server lain kalau ada.";
   },
@@ -48,6 +60,7 @@ const switcher = createSwitcher({
 for (const mirror of mirrors) {
   mirror.button.addEventListener("click", () => {
     status.textContent = "Memuat server...";
+    busy(true);
     switcher.choose(mirror);
   });
 }
@@ -59,5 +72,6 @@ if (preset && hasPopupAds(preset)) frame = replaceFrame(frame, preset);
 // Tanpa video bawaan yang bisa dipasang, cari sendiri server yang bisa diputar.
 if (!frame.getAttribute("src")) {
   status.textContent = "Mencari server yang bisa diputar...";
+  busy(true);
   switcher.auto(mirrors);
 }

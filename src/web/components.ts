@@ -9,10 +9,11 @@ export function animeCard(o: {
   topLeft?: string | undefined;
   date?: string | undefined;
   badge?: string | undefined;
+  tabindex?: number | undefined;
 }): Html {
   const poster = safeUrl(o.poster);
 
-  return html`<a class="card" href="${o.href}">
+  return html`<a class="card" href="${o.href}"${o.tabindex === undefined ? "" : html` tabindex="${o.tabindex}"`}>
   ${poster
     ? html`<img src="${poster}" alt="" loading="lazy">`
     : html`<span class="card-noposter">Tanpa poster</span>`}
@@ -36,8 +37,9 @@ export function ongoingCard(anime: T.IOngoingAnimeCard): Html {
   });
 }
 
-export function completedCard(anime: T.ICompletedAnimeCard): Html {
+export function completedCard(anime: T.ICompletedAnimeCard, tabindex?: number): Html {
   return animeCard({
+    tabindex,
     href: `/anime/${encodeURIComponent(anime.animeId)}`,
     title: anime.title,
     poster: anime.poster,
@@ -49,14 +51,14 @@ export function completedCard(anime: T.ICompletedAnimeCard): Html {
 
 export function cardGrid(cards: Html[]): Html {
   return cards.length
-    ? html`<div class="grid">${cards}</div>`
+    ? html`<div class="card-grid">${cards}</div>`
     : html`<p class="empty">Belum ada anime di sini.</p>`;
 }
 
-export function section(title: string, body: Html, moreHref?: string): Html {
+export function section(title: string, body: Html, moreHref?: string, accent?: string): Html {
   return html`<section class="section">
   <div class="section-head">
-    <h2>${title}</h2>
+    <h2>${title}${accent ? html`, <em>${accent}</em>` : ""}</h2>
     ${moreHref ? html`<a href="${moreHref}">Lihat semua</a>` : ""}
   </div>
   ${body}
